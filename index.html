@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Finals Study Plan Checklist (Dec 11–16, 2026)</title>
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Finals Plan" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --chem: #4285F4;
+      --hist: #FBBC05;
+      --lead: #EA4335;
+      --seam: #34A853;
+      --exam: #f43f5e;
+      --accent: #4285F4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .brand-icon { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; background: #ffffff; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .stat .val { font-weight: 700; font-size: 1rem; color: var(--chem); }
+    .stat .lbl { font-size: 0.72rem; color: var(--muted); }
+    .bar-outer {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-inner {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--chem), var(--seam));
+      transition: width 0.25s ease;
+    }
+    .controls {
+      max-width: 900px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.danger { border-color: #7f1d1d; color: #fca5a5; }
+    main { max-width: 900px; margin: 14px auto 0; padding: 0 16px; }
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--surface-2);
+      padding-bottom: 8px;
+    }
+    .day-title { font-weight: 700; font-size: 1rem; }
+    .day-meta { font-size: 0.78rem; color: var(--muted); }
+    .item {
+      border: 1px solid var(--surface-2);
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .item.done { opacity: 0.65; }
+    .item.done .title-text { text-decoration: line-through; color: var(--muted); }
+    .row { display: flex; align-items: flex-start; gap: 10px; }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--seam);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .body { flex: 1; min-width: 0; }
+    .top-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .time { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #061224;
+    }
+    .b-SC111 { background: var(--chem); color: #ffffff; }
+    .b-HH104 { background: var(--hist); color: #0f172a; }
+    .b-NL110 { background: var(--lead); color: #ffffff; }
+    .b-NS101 { background: var(--seam); color: #ffffff; }
+    .b-EXAM { background: var(--exam); color: #ffffff; }
+    .title-text { font-weight: 600; font-size: 0.92rem; }
+    .toggle-sub {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 4px;
+      font-size: 0.75rem;
+    }
+    .subs { margin-top: 8px; padding-left: 4px; display: none; }
+    .subs.open { display: block; }
+    .sub-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 4px 0;
+    }
+    .sub-item input { width: 15px; height: 15px; margin-top: 2px; }
+    .course-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand-row">
+        <img id="header-logo" src="./icon-192.png" alt="Finals Plan Logo" class="brand-icon" />
+        <h1>Finals Study Plan Checklist</h1>
+      </div>
+      <div class="sub">Dec 11–16, 2026 · SC111 (#1) · HH104 (#2) · NL110 (#3) · NS101 (#4)</div>
+      <div class="stats">
+        <div class="stat"><div class="val" id="s-blocks">0 / 0</div><div class="lbl">Blocks Done</div></div>
+        <div class="stat"><div class="val" id="s-hours">0.0h</div><div class="lbl">Study Time Done</div></div>
+        <div class="stat"><div class="val" id="s-exams">0 / 4</div><div class="lbl">Exams Done</div></div>
+      </div>
+      <div class="bar-outer"><div class="bar-inner" id="s-bar"></div></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="filters" id="filters">
+      <button class="active" data-filter="ALL">All</button>
+      <button data-filter="SC111">SC111 Chem (#1)</button>
+      <button data-filter="HH104">HH104 History (#2)</button>
+      <button data-filter="NL110">NL110 Leadership (#3)</button>
+      <button data-filter="NS101">NS101 Seamanship (#4)</button>
+      <button data-filter="EXAM">Exams</button>
+    </div>
+    <button class="danger" id="reset-btn">Reset Progress</button>
+  </div>
+
+  <main id="app"></main>
+
+  <script>
+    const COURSE_ART = {
+      SC111: {
+        bg: "rgba(66, 133, 244, 0.16)",
+        border: "rgba(66, 133, 244, 0.45)",
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 3h6M10 3v6l-4.5 8.2A1.5 1.5 0 0 0 6.8 19.5h10.4a1.5 1.5 0 0 0 1.3-2.3L14 9V3" stroke="#4285F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="11" cy="15" r="1.2" fill="#4285F4"/>
+          <circle cx="14" cy="16.5" r="1.2" fill="#34A853"/>
+        </svg>`
+      },
+      HH104: {
+        bg: "rgba(251, 188, 5, 0.16)",
+        border: "rgba(251, 188, 5, 0.45)",
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="#FBBC05" stroke-width="2"/>
+          <polygon points="12,6.5 14.2,12 12,17.5 9.8,12" fill="#FBBC05"/>
+          <circle cx="12" cy="12" r="1.6" fill="#0b1120"/>
+        </svg>`
+      },
+      NL110: {
+        bg: "rgba(234, 67, 53, 0.16)",
+        border: "rgba(234, 67, 53, 0.45)",
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5" stroke="#EA4335" stroke-width="2"/>
+          <path d="M5.5 19.5c1.4-3.2 4-4.5 6.5-4.5s5.1 1.3 6.5 4.5" stroke="#EA4335" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      NS101: {
+        bg: "rgba(52, 168, 83, 0.16)",
+        border: "rgba(52, 168, 83, 0.45)",
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 4v14M9 7h6M6 13c0 3.5 2.7 6 6 6s6-2.5 6-6" stroke="#34A853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="4" r="1.8" fill="#34A853"/>
+        </svg>`
+      },
+      EXAM: {
+        bg: "rgba(244, 63, 94, 0.18)",
+        border: "rgba(244, 63, 94, 0.5)",
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="3.5" width="14" height="17" rx="2.5" stroke="#f43f5e" stroke-width="2"/>
+          <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      }
+    };
+
+    const DAYS = [
+      {
+        id: "fri",
+        label: "Friday, Dec 11 — Foundation Day",
+        note: "9 hrs 15 min study",
+        items: [
+          { id: "fri-1", time: "0830–1115", course: "SC111", hours: 2.75, title: "Energy, Phase Changes & Explosives", subs: [
+            "Ch. 10: calorimetry, Hess's Law, enthalpies of formation, bond enthalpies",
+            "Ch. 12: heating curves & phase diagrams",
+            "Naval Application: Explosives"
+          ]},
+          { id: "fri-2", time: "1130–1230", course: "NL110", hours: 1.0, title: "Block 1: Foundation", subs: [
+            "Leadership is a Relationship",
+            "Model of the Mind & Habit",
+            "Perception & Critical Thinking"
+          ]},
+          { id: "fri-3", time: "1330–1530", course: "HH104", hours: 2.0, title: "Part A Focus (16-Weeker, WWII–1990)", subs: [
+            "Review Ch. 14, 16, 17, 18 (Iwo Jima & Okinawa only), 19, 20, 22, 23",
+            "Short-answer lists: ASW tech, Pacific theater split, Island Hopping, Revolt of the Admirals",
+            "4 Navy contributions each to Korea & Vietnam + Cold War strategies (Eisenhower–Reagan)"
+          ]},
+          { id: "fri-4", time: "1545–1715", course: "NS101", hours: 1.5, title: "Hard Skills, Plotting & Math", subs: [
+            "Maneuvering Boards: Tracking, CPA, Contact Course/Speed, CPA Avoidance, Target Angle, True Wind",
+            "Expressions of Direction: TVMDC/CDMVT, variation/deviation, gyro vs. magnetic"
+          ]},
+          { id: "fri-5", time: "1830–1930", course: "NL110", hours: 1.0, title: "Block 2: Understanding Self", subs: [
+            "Organizational Culture, Socialization, Attachment",
+            "Influence & Power, Civility"
+          ]},
+          { id: "fri-6", time: "1945–2045", course: "NL110", hours: 1.0, title: "Block 3: Leading Self Pt. 1", subs: [
+            "Personality/MBTI, CliftonStrengths",
+            "Purpose & Goals, Emotional Intelligence, Coaching"
+          ]}
+        ]
+      },
+      {
+        id: "sun",
+        label: "Sunday Evening, Dec 13 — Tuesday Prep",
+        note: "2 hrs 45 min study · Sat & Sun AM/PM off",
+        items: [
+          { id: "sun-1", time: "1830–2030", course: "SC111", hours: 2.0, title: "IMFs, Organic & Fuels", subs: [
+            "Ch. 7: VSEPR up to 4 domains, polarity, IMFs, hybridization",
+            "Ch. 12: vapor pressure, volatility, viscosity, boiling point",
+            "Ch. 23 & 24.1: hydrocarbons, 5 functional groups, polymers, amino acids",
+            "Naval Application: Fuels & Lubricants"
+          ]},
+          { id: "sun-2", time: "2045–2130", course: "NL110", hours: 0.75, title: "Block 1: Leading Self Pt. 2", subs: [
+            "Values & Integrity, Loyalty, Ownership"
+          ]}
+        ]
+      },
+      {
+        id: "mon",
+        label: "Monday, Dec 14 — Lock In Tuesday & Front-Load Wednesday",
+        note: "8 hrs 30 min study · Wrap up early for sleep",
+        items: [
+          { id: "mon-1", time: "0830–0915", course: "SC111", hours: 0.75, title: "Foundations Refresh (Ch. 1–6)", subs: [
+            "Measurements, atoms, quantum/light, periodic trends, nomenclature, Lewis structures",
+            "Total ion concentration (polyatomic ions) & particulate limiting reagents"
+          ]},
+          { id: "mon-2", time: "0915–1045", course: "SC111", hours: 1.5, title: "Timed Cumulative Mock Exam (90 min)", subs: [
+            "Strict timed simulation without notes"
+          ]},
+          { id: "mon-3", time: "1045–1130", course: "SC111", hours: 0.75, title: "Grade & Rework Missed Mock Problems", subs: [
+            "Diagnose error types and flag weak topics for Tuesday midday"
+          ]},
+          { id: "mon-4", time: "1230–1330", course: "NL110", hours: 1.0, title: "Block 2: Leading Teams", subs: [
+            "Mindset/Resilience, Grit & Hardiness, Discipline",
+            "Followership, Peer Leadership, Love"
+          ]},
+          { id: "mon-5", time: "1345–1445", course: "NL110", hours: 1.0, title: "Block 3: Cumulative Active Recall", subs: [
+            "Exact course definitions, compare/contrast pairs",
+            "Military leadership scenario practice"
+          ]},
+          { id: "mon-6", time: "1515–1715", course: "HH104", hours: 2.0, title: "Part B Focus (Cumulative)", subs: [
+            "Drill 1-sentence IDs for ~65-term Word Bank chronologically (+ ~12 textbook-only terms)",
+            "Select and outline 3 Ethos Touchpoints for pre-released Part B essay"
+          ]},
+          { id: "mon-7", time: "1830–2000", course: "NS101", hours: 1.5, title: "High-Yield Memorization", subs: [
+            "USCG Rules of the Road (hierarchy, steering/sailing, lights/dayshapes, sound signals, restricted vis)",
+            "Standard Commands (rudder, engine, linehandling)",
+            "Shiphandling (forces, twists, pivot points, pier landings, HDG/COG, STW/SOG)"
+          ]}
+        ]
+      },
+      {
+        id: "tue",
+        label: "Tuesday, Dec 15 — Exam Day 1 & Evening Pivot",
+        note: "2 exams + 3 hrs 50 min study",
+        items: [
+          { id: "tue-ex1", time: "0800–1100", course: "EXAM", hours: 0, isExam: true, title: "EXAM: NL110 Leadership & Behavioral Science", subs: ["Adjust to exact morning exam slot if needed"] },
+          { id: "tue-1", time: "1230–1250", course: "SC111", hours: 0.333, title: "Light Pre-Exam Review (20 min max)", subs: [
+            "Formulas, 5 functional groups, Monday's missed mock problems (no new material)"
+          ]},
+          { id: "tue-ex2", time: "1330–1630", course: "EXAM", hours: 0, isExam: true, title: "EXAM: SC111 Chemistry 1", subs: ["Adjust to exact afternoon exam slot if needed"] },
+          { id: "tue-2", time: "1800–2000", course: "HH104", hours: 2.0, title: "50/50 Active Recall & Polish", subs: [
+            "Rapid-fire ~65-term Word Bank matching drill",
+            "Write Part B Ethos essay outline from memory on blank paper",
+            "Practice Part A short answers and essay outlines"
+          ]},
+          { id: "tue-3", time: "2015–2145", course: "NS101", hours: 1.5, title: "Concept Review & Polish", subs: [
+            "Ship Fundamentals (hull/deck, bullseye, mooring, lifesaving)",
+            "Watchstations (Bridge/CIC/CCS, internal comms, bearing/distance gear)",
+            "Bridge-to-Bridge Comms (VHF channels, procedures, distress) & weak spots"
+          ]}
+        ]
+      },
+      {
+        id: "wed",
+        label: "Wednesday, Dec 16 — Exam Day 2",
+        note: "2 exams + 45 min light review",
+        items: [
+          { id: "wed-1", time: "0715–0730", course: "NS101", hours: 0.25, title: "Quick Pre-Exam Glance (15 min)", subs: ["Rules of the Road lights/shapes & TVMDC"] },
+          { id: "wed-ex1", time: "0800–1100", course: "EXAM", hours: 0, isExam: true, title: "EXAM: NS101 Seamanship & Navigation", subs: ["Adjust to exact morning exam slot if needed"] },
+          { id: "wed-2", time: "1200–1230", course: "HH104", hours: 0.5, title: "Final Pre-Exam Read-Through (30 min)", subs: ["3 Ethos Touchpoints outline & tricky Word Bank terms"] },
+          { id: "wed-ex2", time: "1300–1600", course: "EXAM", hours: 0, isExam: true, title: "EXAM: HH104 US Naval History", subs: ["1300–1600 · Worth 30% of grade · 60%+ to pass"] }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "finals_study_checklist_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"checked":{},"subChecked":{},"open":{}}');
+    let activeFilter = "ALL";
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+        <rect x="12" y="12" width="168" height="168" rx="40" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+        <rect x="84" y="34" width="24" height="52" rx="12" fill="#EA4335"/>
+        <rect x="106" y="84" width="52" height="24" rx="12" fill="#FBBC05"/>
+        <rect x="84" y="106" width="24" height="52" rx="12" fill="#34A853"/>
+        <rect x="34" y="84" width="52" height="24" rx="12" fill="#4285F4"/>
+        <circle cx="96" cy="96" r="13" fill="#ffffff"/>
+      </svg>`
+    );
+
+    const headerLogo = document.getElementById("header-logo");
+    if (headerLogo) {
+      headerLogo.addEventListener("error", () => {
+        if (headerLogo.src !== FALLBACK_LOGO) headerLogo.src = FALLBACK_LOGO;
+      });
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      app.innerHTML = "";
+
+      let totalBlocks = 0, doneBlocks = 0, doneHours = 0, totalHours = 0, doneExams = 0;
+
+      DAYS.forEach((day) => {
+        const visibleItems = day.items.filter((it) => activeFilter === "ALL" || it.course === activeFilter);
+        if (visibleItems.length === 0) return;
+
+        const card = document.createElement("section");
+        card.className = "day-card";
+        card.innerHTML = `<div class="day-head"><div class="day-title">${day.label}</div><div class="day-meta">${day.note}</div></div>`;
+
+        visibleItems.forEach((it) => {
+          const isChecked = !!state.checked[it.id];
+          if (!it.isExam) {
+            totalBlocks++;
+            totalHours += it.hours;
+            if (isChecked) { doneBlocks++; doneHours += it.hours; }
+          } else if (isChecked) {
+            doneExams++;
+          }
+
+          const itemEl = document.createElement("div");
+          itemEl.className = "item" + (isChecked ? " done" : "");
+
+          const subId = `subs-${it.id}`;
+          const isOpen = !!state.open[it.id];
+          const art = COURSE_ART[it.course] || COURSE_ART.EXAM;
+
+          const subsHtml = (it.subs || []).map((s, idx) => {
+            const sk = `${it.id}__${idx}`;
+            const sc = !!state.subChecked[sk];
+            return `<label class="sub-item"><input type="checkbox" data-sub="${sk}" ${sc ? "checked" : ""}/><span>${s}</span></label>`;
+          }).join("");
+
+          itemEl.innerHTML = `
+            <div class="row">
+              <input type="checkbox" data-main="${it.id}" ${isChecked ? "checked" : ""}/>
+              <div class="course-thumb" style="background:${art.bg};border:1px solid ${art.border};">${art.svg}</div>
+              <div class="body">
+                <div class="top-line">
+                  <span class="time">${it.time}</span>
+                  <span class="badge b-${it.course}">${it.course}</span>
+                  <span class="title-text">${it.title}</span>
+                  ${it.subs && it.subs.length ? `<button class="toggle-sub" data-toggle="${it.id}">${isOpen ? "Hide details" : "Details (" + it.subs.length + ")"}</button>` : ""}
+                </div>
+                <div class="subs ${isOpen ? "open" : ""}" id="${subId}">${subsHtml}</div>
+              </div>
+            </div>
+          `;
+          card.appendChild(itemEl);
+        });
+
+        app.appendChild(card);
+      });
+
+      document.getElementById("s-blocks").textContent = `${doneBlocks} / ${totalBlocks}`;
+      document.getElementById("s-hours").textContent = `${doneHours.toFixed(1)}h / ${totalHours.toFixed(1)}h`;
+      document.getElementById("s-exams").textContent = `${doneExams} / 4`;
+      const pct = totalBlocks ? Math.round((doneBlocks / totalBlocks) * 100) : 0;
+      document.getElementById("s-bar").style.width = `${pct}%`;
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target.dataset.main) {
+        const id = e.target.dataset.main;
+        state.checked[id] = e.target.checked;
+        save();
+        render();
+      } else if (e.target.dataset.sub) {
+        const sk = e.target.dataset.sub;
+        state.subChecked[sk] = e.target.checked;
+        const parentId = sk.split("__")[0];
+        const dayItem = DAYS.flatMap(d => d.items).find(i => i.id === parentId);
+        if (dayItem && dayItem.subs && dayItem.subs.length) {
+          const allSubDone = dayItem.subs.every((_, idx) => !!state.subChecked[`${parentId}__${idx}`]);
+          if (allSubDone) state.checked[parentId] = true;
+        }
+        save();
+        render();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (e.target.dataset.toggle) {
+        const id = e.target.dataset.toggle;
+        state.open[id] = !state.open[id];
+        save();
+        render();
+      } else if (e.target.closest("#filters button")) {
+        activeFilter = e.target.closest("#filters button").dataset.filter;
+        document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("active", b.dataset.filter === activeFilter));
+        render();
+      } else if (e.target.id === "reset-btn") {
+        if (confirm("Reset all checkmarks and progress?")) {
+          state = { checked: {}, subChecked: {}, open: {} };
+          save();
+          render();
+        }
+      }
+    });
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
